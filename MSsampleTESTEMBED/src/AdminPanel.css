@@ -1,0 +1,414 @@
+/* Super Admin Layout Styles */
+.sa-layout {
+  display: flex;
+  height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #fff;
+}
+
+/* Sidebar */
+.sa-sidebar {
+  width: 320px;
+  background-color: #05294d;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+.sa-sidebar-header {
+  font-size: 1.25rem;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #0a3570;
+}
+.sa-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sa-nav-list li {
+  padding: 0.9rem 1.5rem;
+  cursor: pointer;
+  border-bottom: 1px solid #0a3570;
+  color: #fff;
+  transition: background-color 0.2s;
+}
+.sa-nav-list li:hover,
+.sa-nav-list li.active {
+  background-color: #0b3a7f;
+  font-weight: 600;
+}
+
+/* Main Content Area */
+.sa-main-content {
+  flex: 1;
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  background-color: #f8f9fa;
+}
+
+/* Top Row */
+.sa-top-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.sa-top-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Back Button */
+.sa-back-dashboard {
+  background-color: #f2c811;
+  color: #242424;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0.45rem 1rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.sa-back-dashboard:hover {
+  background-color: #ffd92f;
+  transform: scale(1.05);
+}
+
+/* Profile Section */
+.sa-profile-info {
+  display: flex;
+  align-items: center;
+  background-color: #f1f3f5;
+  border-radius: 20px;
+  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+  transition: background-color 0.2s ease;
+}
+.sa-profile-info:hover {
+  background-color: #e2e2e2;
+}
+.sa-profile-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #2b579a;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+.sa-profile-name {
+  font-weight: 500;
+  margin-right: 0.3rem;
+  color: #333;
+}
+.sa-profile-arrow {
+  color: #888;
+}
+
+/* Content Sections */
+.sa-section-content {
+  background-color: #fff;
+  padding: 1.5rem;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  margin-top: 1rem;
+}
+.sa-section-content h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  color: #333;
+}
+
+/* Form Styling */
+.sa-form-group {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+.sa-form-group label {
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+  color: #333;
+}
+.sa-form-group input,
+.sa-form-group select {
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.sa-create-button {
+  background-color: #28a745;
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.sa-create-button:hover {
+  background-color: #218838;
+}
+
+/* Button Group */
+.sa-button-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Status Message */
+.sa-status-message {
+  margin-top: 1rem;
+  font-weight: 500;
+  color: #333;
+  background-color: #f9f9f9;
+  padding: 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+/* ------------------------------------------------------------------------ */
+/* NEW: Add WS & Reports Tabs — scoped under .sa-layout so super_admin is unaffected */
+.sa-layout .sa-add-tabs {
+  display: flex;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 1.5rem;
+}
+.sa-layout .sa-add-tab {
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  font-weight: 500;
+  color: #555;
+  border-bottom: 2px solid transparent;
+  margin-right: 1rem;
+  outline: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+.sa-layout .sa-add-tab:hover {
+  color: #05294d;
+}
+.sa-layout .sa-add-tab.active {
+  color: #05294d;
+  border-color: #05294d;
+  font-weight: 600;
+}
+/* ------------------------------------------------------------------------ */
+
+/* --- Original AdminPanel.css styles below (for super_admin and shared UI) --- */
+
+.admin-panel {
+  max-width: 800px;
+  margin: 2rem auto;
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.admin-header h2 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.back-button {
+  background-color: #005cbf;
+  color: #fff;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.back-button:hover {
+  background-color: #004799;
+}
+
+.form-section {
+  margin-bottom: 2rem;
+}
+
+.form-section h3 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.5rem;
+}
+
+.admin-form .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.admin-form .form-group label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.admin-form .form-group input {
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.create-button {
+  background-color: #28a745;
+  color: #fff;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.create-button:hover {
+  background-color: #218838;
+}
+
+.status-message {
+  margin-top: 1rem;
+  font-weight: 500;
+  color: #333;
+  background-color: #f9f9f9;
+  padding: 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+.admin-columns {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.left-section,
+.right-section {
+  flex: 1;
+  min-width: 300px;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.client-admin-list {
+  margin-top: 2rem;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.client-admin-header {
+  background-color: #f8f9fa;
+  padding: 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid #eee;
+}
+
+.client-admin-item {
+  padding: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.client-admin-item:last-child {
+  border-bottom: none;
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-active {
+  background-color: #28a745;
+}
+
+.status-inactive {
+  background-color: #dc3545;
+}
+
+.user-list {
+  margin-left: 2rem;
+  margin-top: 0.5rem;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.toggle-button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+  margin-left: 1rem;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-button:hover {
+  background-color: #0056b3;
+}
+
+.date-info {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+/* -------------------------------------------------------------------------------- */
+/* Constrain table container height & enable only its own scroll (no color changes) */
+.sa-admin-table-container {
+  max-height: 60vh;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.sa-delete-button {
+  background-color: #dc3545;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.sa-delete-button:hover {
+  background-color: #c82333;
+}
+
+

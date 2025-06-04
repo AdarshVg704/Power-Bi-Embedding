@@ -1,0 +1,172 @@
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+.profile-page .profile-header {
+  width: 100%;
+  height: 80px;
+  background: url("C:\Users\adars\Downloads\kalen-emsley-Bkci_8qcdvQ-unsplash.jpg") no-repeat center bottom;
+  background-size: cover;
+  background-position: center -380px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px;
+  position: relative;
+}
+
+.profile-page .profile-info {
+  color: white;
+  font-size: 14px;
+  text-align: right;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 5px 15px;
+  border-radius: 6px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.profile-page .sidebar {
+  width: 260px;
+  background: #004e92;
+  color: white;
+  height: calc(100vh - 80px);
+  padding: 20px;
+  position: absolute;
+  top: 80px;
+  left: 0;
+}
+
+.profile-page .back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.profile-page .back-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.profile-page .main-content {
+  margin-left: 280px;
+  padding: 40px;
+  margin-top: 40px;
+}
+
+.profile-page .profile-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  align-items: start;
+}
+
+.profile-page .input-group {
+  width: 100%;
+  max-width: 600px;
+}
+
+.profile-page .profile-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  padding: 8px 0;
+  width: 100%;
+  border-bottom: none; 
+}
+
+.profile-page .profile-field input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1rem;
+  color: #333;
+  width: 100%;
+  border-bottom: 2px solid #e0e0e0; 
+}
+.profile-page .profile-field input:focus {
+  outline: none;
+  border-bottom: 2px solid transparent; 
+}
+
+.profile-page .profile-field input::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+.profile-page h2 {
+  color: #004e92;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.profile-page .section-description {
+  color: #666;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.profile-page .workspaces-section {
+  margin-top: 3rem;
+}
+
+.profile-page .workspace-item {
+  border-bottom: 1px solid #eee;
+}
+
+.profile-page .action-buttons {
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.profile-page .save-button {
+  padding: 12px 40px;
+  background-color: #004e92;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.profile-page .save-button:hover {
+  background-color: #003366;
+}
+
+@media (max-width: 768px) {
+  .profile-page .main-content {
+    margin-left: 0;
+    padding: 20px;
+    margin-top: 100px;
+  }
+
+  .profile-page .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    top: 0;
+  }
+
+  .profile-page .profile-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .profile-page .profile-field input {
+    font-size: 0.9rem;
+  }
+}
+

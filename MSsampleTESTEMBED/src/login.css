@@ -1,0 +1,114 @@
+/* Login Page - Matching Profile Page Styles */
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f5f7; /* Matches Profile Page Background */
+  padding: 20px;
+}
+
+.login-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+}
+
+.login-header {
+  padding: 24px;
+  text-align: center;
+  background: #004e92; /* Matches Profile Page Sidebar */
+  color: white;
+  border-bottom: 2px solid #003366;
+}
+
+.login-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.login-header p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.login-form {
+  padding: 24px;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #004e92;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px;
+  padding-left: 40px;
+  border: 1px solid #c5c7c9;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #f8f9fa; /* Matches Profile Fields */
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #004e92;
+  box-shadow: 0 0 0 2px rgba(0, 78, 146, 0.2);
+}
+
+.login-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #004e92;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.login-button:hover {
+  background-color: #003366;
+}
+
+.login-button:active {
+  transform: translateY(1px);
+}
+
+.error-message {
+  background-color: #ffd966;
+  color: #000000;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    margin: 20px;
+  }
+
+  .login-header {
+    padding: 20px;
+  }
+
+  .login-form {
+    padding: 20px;
+  }
+}
