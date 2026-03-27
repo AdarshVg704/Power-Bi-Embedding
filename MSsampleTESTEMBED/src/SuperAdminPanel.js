@@ -1,305 +1,246 @@
-// SuperAdminPanel.js
+// src/SuperAdminPanel.js — World-class elevated super admin
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./SuperAdminPanel.css";
+import { BarChart3, UserCog, Users, ChevronLeft, CheckCircle2, AlertCircle } from "lucide-react";
+import "./AdminPanel.css";
 
-const SuperAdminPanel = ({ user }) => {
+const BASE_URL = "http://localhost:3000";
+
+function StatusMessage({ message }) {
+  if (!message.text) return null;
+  const Icon = message.type === "success" ? CheckCircle2 : AlertCircle;
+  return (
+    <div className={`ap-message ${message.type}`}>
+      <Icon size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+      {message.text}
+    </div>
+  );
+}
+
+export default function SuperAdminPanel({ user }) {
   const navigate = useNavigate();
-
-  // Toggle between "creation" and "management" sections
-  const [activeSection, setActiveSection] = useState("creation");
-  const [message, setMessage] = useState("");
-
-  // Updated state for creating a new client admin that now includes first name, last name, management username
-  const [clientAdminData, setClientAdminData] = useState({
-    fname: "",
-    lname: "",
-    managementUsername: "",
-    clientAdminDomain: "",
-    newClientAdminTempPassword: "",
-  });
-
-  // List of managed client admins fetched from the backend
+  const [section, setSection]       = useState("create");
+  const [msg, setMsg]               = useState({ text: "", type: "" });
   const [clientAdmins, setClientAdmins] = useState([]);
+  const [form, setForm]             = useState({ fname: "", lname: "", mgmt: "", domain: "", password: "" });
 
-  // Fetch client admins on mount for super admin
-  useEffect(() => {
-    if (user.role === "super_admin") {
-      fetchClientAdmins();
-    }
-  }, [user.role]);
+  useEffect(() => { loadAdmins(); }, []);
 
-  const fetchClientAdmins = async () => {
+  const loadAdmins = async () => {
     try {
-      const response = await fetch("http://localhost:3000/admin/getClientAdmins");
-      const data = await response.json();
-      if (data.success) {
-        setClientAdmins(data.clientAdmins);
-      }
-    } catch (error) {
-      console.error("Error fetching client admins:", error);
-    }
+      const res  = await fetch(`${BASE_URL}/admin/getClientAdmins`);
+      const data = await res.json();
+      if (data.success) setClientAdmins(data.clientAdmins);
+    } catch (e) { console.error(e); }
   };
 
-  // Handle changes in the creation form
-  const handleClientAdminChange = (e) => {
-    setClientAdminData({
-      ...clientAdminData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const changeSection = (key) => { setSection(key); setMsg({ text: "", type: "" }); };
 
-  // Validate the domain 
-  const isValidDomain = (domain) => /^[a-zA-Z0-9.-]+\.com$/i.test(domain.trim());
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  // Submit the creation form
-  const submitClientAdmin = async (e) => {
-    e.preventDefault();
-    setMessage("");
-    if (!isValidDomain(clientAdminData.clientAdminDomain)) {
-      setMessage("Enter a valid domain name");
-      return;
+  const submitAdmin = async (e) => {
+    e.preventDefault(); setMsg({ text: "", type: "" });
+    const dmn = form.domain.trim().toLowerCase();
+    if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(dmn)) {
+      setMsg({ text: "Enter a valid domain (e.g. company.com)", type: "error" }); return;
     }
-
-    // Compute email using first and last names
-    const email =
-      clientAdminData.fname.trim().toLowerCase() +
-      "." +
-      clientAdminData.lname.trim().toLowerCase() +
-      "@" +
-      clientAdminData.clientAdminDomain.trim().toLowerCase();
-
-    // Retrieve the management username from the form
-    const managementUsername = clientAdminData.managementUsername.trim();
-
+    const email = `${form.fname.trim().toLowerCase()}.${form.lname.trim().toLowerCase()}@${dmn}`;
     try {
-      const response = await fetch("http://localhost:3000/admin/createClientAdmin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          adminUsername: user.username,
-          // Use the computed email as the login username
-          newClientAdminUsername: email,
-          // Send the separate management username
-          managementUsername: managementUsername,
-          newClientAdminTempPassword: clientAdminData.newClientAdminTempPassword,
-        }),
+      const res  = await fetch(`${BASE_URL}/admin/createClientAdmin`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ adminUsername: user.username, newClientAdminUsername: email, managementUsername: form.mgmt.trim(), newClientAdminTempPassword: form.password }),
       });
-      const data = await response.json();
-      setMessage(data.message);
-      fetchClientAdmins();
-    } catch (error) {
-      console.error("Error creating client admin:", error);
-      setMessage("Error creating client admin account.");
-    }
+      const data = await res.json();
+      setMsg({ text: data.message, type: data.success ? "success" : "error" });
+      if (data.success) { setForm({ fname: "", lname: "", mgmt: "", domain: "", password: "" }); loadAdmins(); }
+    } catch { setMsg({ text: "Error creating client admin.", type: "error" }); }
   };
 
-  // Updated display name function: if a management_username exists, use it; otherwise use the email's local part
-  const getDisplayName = (admin) =>
-    admin.management_username ? admin.management_username : admin.username.split("@")[0];
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  // Toggle a user's active/inactive status (unchanged)
-  const handleToggleUser = async (userId) => {
+  const toggleStatus = async (userId) => {
     try {
-      const response = await fetch("http://localhost:3000/admin/toggleUserStatus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          adminUsername: user.username,
-          userId: userId,
-        }),
+      const res  = await fetch(`${BASE_URL}/admin/toggleUserStatus`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ adminUsername: user.username, userId }),
       });
-      const data = await response.json();
-      if (data.success) {
-        setMessage(data.message);
-        fetchClientAdmins();
-      } else {
-        setMessage(data.message);
-      }
-    } catch (error) {
-      console.error("Error toggling user status:", error);
-      setMessage("Error updating user access status.");
-    }
+      const data = await res.json();
+      setMsg({ text: data.message, type: data.success ? "success" : "error" });
+      loadAdmins();
+    } catch { setMsg({ text: "Error updating status.", type: "error" }); }
   };
+
+  const fmt = (d) => d ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
+  const initial = user.username.charAt(0).toUpperCase();
 
   return (
-    <div className="sa-layout">
-      {/* Left Sidebar */}
-      <aside className="sa-sidebar">
-        <div className="sa-sidebar-header">Admin Panel</div>
-        <ul className="sa-nav-list">
-          <li
-            className={activeSection === "creation" ? "active" : ""}
-            onClick={() => setActiveSection("creation")}
-          >
-            Client Admin Creation
-          </li>
-          <li
-            className={activeSection === "management" ? "active" : ""}
-            onClick={() => setActiveSection("management")}
-          >
-            Management
-          </li>
-        </ul>
-      </aside>
+    <div className="ap-shell">
+      {/* Sidebar */}
+      <aside className="ap-sidebar">
+        <div className="ap-sidebar-top">
+          <div className="ap-logo-mark"><BarChart3 size={18} color="#fff" strokeWidth={2.5} /></div>
+          <span className="ap-logo-name">Super Admin</span>
+        </div>
 
-      {/* Main Content */}
-      <main className="sa-main-content">
-        {/* TOP ROW: Right-Aligned Actions Only */}
-        <div className="sa-top-row">
-          <div className="sa-top-right">
-            <button className="sa-back-dashboard" onClick={() => navigate("/")}>
-              Back to Dashboard
-            </button>
-            <div className="sa-profile-info" onClick={() => navigate("/profile")}>
-              <div className="sa-profile-avatar">
-                {user.username ? user.username.charAt(0).toUpperCase() : "U"}
-              </div>
-              <span className="sa-profile-name">{user.username}</span>
-              <span className="sa-profile-arrow">&gt;</span>
+        <div className="ap-nav-section-label">Administration</div>
+        <nav className="ap-nav">
+          <button className={`ap-nav-item ${section === "create" ? "active" : ""}`} onClick={() => changeSection("create")}>
+            <UserCog size={16} /> Create Client Admin
+          </button>
+          <button className={`ap-nav-item ${section === "manage" ? "active" : ""}`} onClick={() => changeSection("manage")}>
+            <Users size={16} /> User Management
+          </button>
+        </nav>
+
+        <div className="ap-sidebar-footer">
+          <div className="ap-user-chip" onClick={() => navigate("/profile")}>
+            <div className="ap-user-avatar">{initial}</div>
+            <div>
+              <div className="ap-user-info-name">{user.username}</div>
+              <div className="ap-user-info-role">Super Admin</div>
             </div>
           </div>
         </div>
+      </aside>
 
-        {/* Content Sections */}
-        {activeSection === "creation" && (
-          <div className="sa-section-content">
-            <h2>Create a New Client Admin</h2>
-            <form onSubmit={submitClientAdmin} className="sa-form">
-              <div className="sa-form-group">
-                <label>First Name:</label>
-                <input
-                  type="text"
-                  name="fname"
-                  value={clientAdminData.fname}
-                  onChange={handleClientAdminChange}
-                  required
-                />
-              </div>
-              <div className="sa-form-group">
-                <label>Last Name:</label>
-                <input
-                  type="text"
-                  name="lname"
-                  value={clientAdminData.lname}
-                  onChange={handleClientAdminChange}
-                  required
-                />
-              </div>
-              <div className="sa-form-group">
-                <label>Management Username:</label>
-                <input
-                  type="text"
-                  name="managementUsername"
-                  value={clientAdminData.managementUsername}
-                  onChange={handleClientAdminChange}
-                  required
-                />
-              </div>
-              <div className="sa-form-group">
-                <label>Domain Name:</label>
-                <input
-                  type="text"
-                  name="clientAdminDomain"
-                  value={clientAdminData.clientAdminDomain}
-                  onChange={handleClientAdminChange}
-                  placeholder="example.com"
-                  required
-                />
-              </div>
-              <div className="sa-form-group">
-                <label>Temporary Password:</label>
-                <input
-                  type="password"
-                  name="newClientAdminTempPassword"
-                  value={clientAdminData.newClientAdminTempPassword}
-                  onChange={handleClientAdminChange}
-                  required
-                />
-              </div>
-              <button type="submit" className="sa-create-button">
-                Create Client Admin
-              </button>
-            </form>
+      <div className="ap-main">
+        {/* Topbar */}
+        <div className="ap-topbar">
+          <div className="ap-topbar-left">
+            <span className="ap-topbar-title">{section === "create" ? "Create Client Admin" : "User Management"}</span>
+            <span className="ap-topbar-sub">
+              {section === "create" ? "Onboard new client administrators" : "Monitor and control all user accounts"}
+            </span>
           </div>
-        )}
+          <div className="ap-topbar-right">
+            <button className="ap-btn ap-btn-ghost" onClick={() => navigate("/")}>
+              <ChevronLeft size={14} /> Dashboard
+            </button>
+          </div>
+        </div>
 
-        {activeSection === "management" && (
-          <div className="sa-section-content">
-            <h2>User Management</h2>
-            <div className="sa-admin-table-container">
-              <table className="sa-admin-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Created On</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clientAdmins.map((admin) => (
-                    <React.Fragment key={admin.id}>
-                      <tr>
-                        <td>
-                          <span
-                            className={`sa-status-indicator ${
-                              admin.is_active ? "sa-status-active" : "sa-status-inactive"
-                            }`}
-                          ></span>
-                          {getDisplayName(admin)}
-                        </td>
-                        <td>{admin.username}</td>
-                        <td>{formatDate(admin.created_date)}</td>
-                        <td>
-                          <button
-                            className="sa-revoke-button"
-                            onClick={() => handleToggleUser(admin.id)}
-                          >
-                            {admin.is_active ? "Revoke Access" : "Grant Access"}
-                          </button>
-                        </td>
-                      </tr>
-                      {admin.users &&
-                        admin.users.map((usr) => (
-                          <tr key={usr.id} className="sub-user-row">
-                            <td>
-                              <span
-                                className={`sa-status-indicator ${
-                                  usr.is_active ? "sa-status-active" : "sa-status-inactive"
-                                }`}
-                              ></span>
-                              {usr.username.split("@")[0]}
+        {/* Content */}
+        <div className="ap-content">
+
+          {/* ── Create Client Admin ──────────────────── */}
+          {section === "create" && (
+            <div className="ap-card">
+              <div className="ap-card-header">
+                <div className="ap-card-title">Onboard a New Client Admin</div>
+                <div className="ap-card-desc">The account will be created and a welcome email sent with temporary credentials.</div>
+              </div>
+              <form className="ap-form" onSubmit={submitAdmin}>
+                <div className="ap-form-row">
+                  <div className="ap-field">
+                    <label className="ap-label">First Name</label>
+                    <input className="ap-input" name="fname" value={form.fname} onChange={handleChange} placeholder="John" required />
+                  </div>
+                  <div className="ap-field">
+                    <label className="ap-label">Last Name</label>
+                    <input className="ap-input" name="lname" value={form.lname} onChange={handleChange} placeholder="Doe" required />
+                  </div>
+                </div>
+                <div className="ap-field">
+                  <label className="ap-label">Management Name <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>(display only)</span></label>
+                  <input className="ap-input" name="mgmt" value={form.mgmt} onChange={handleChange} placeholder="e.g. Acme Corp" required />
+                </div>
+                <div className="ap-field">
+                  <label className="ap-label">Company Domain</label>
+                  <input className="ap-input" name="domain" value={form.domain} onChange={handleChange} placeholder="company.com" required />
+                </div>
+                <div className="ap-field">
+                  <label className="ap-label">Temporary Password</label>
+                  <input className="ap-input" type="password" name="password" value={form.password} onChange={handleChange} placeholder="Min. 8 characters" required />
+                </div>
+                <div className="ap-form-actions">
+                  <button type="submit" className="ap-btn ap-btn-primary"><UserCog size={14} /> Create Account</button>
+                </div>
+              </form>
+              <StatusMessage message={msg} />
+            </div>
+          )}
+
+          {/* ── User Management ──────────────────────── */}
+          {section === "manage" && (
+            <div className="ap-card">
+              <div className="ap-card-header">
+                <div className="ap-card-title">All Client Accounts</div>
+                <div className="ap-card-desc">View and manage all client admin accounts and their sub-users.</div>
+              </div>
+              <div className="ap-table-wrap">
+                <table className="ap-table">
+                  <thead>
+                    <tr>
+                      <th>Name / Email</th>
+                      <th>Role</th>
+                      <th>Created</th>
+                      <th>Expires</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {clientAdmins.map((admin) => (
+                      <React.Fragment key={admin.id}>
+                        <tr>
+                          <td>
+                            <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text-primary)" }}>{admin.management_username || admin.username.split("@")[0]}</div>
+                            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{admin.username}</div>
+                          </td>
+                          <td><span className="ap-role-badge">Client Admin</span></td>
+                          <td style={{ fontSize: 13 }}>{fmt(admin.created_date)}</td>
+                          <td style={{ fontSize: 13 }}>{fmt(admin.validity_date)}</td>
+                          <td>
+                            <span className={`ap-badge ${admin.is_active ? "ap-badge-active" : "ap-badge-inactive"}`}>
+                              <span className={`ap-dot ${admin.is_active ? "active" : "inactive"}`} />
+                              {admin.is_active ? "Active" : "Inactive"}
+                            </span>
+                          </td>
+                          <td>
+                            <button
+                              className={`ap-btn ap-btn-sm ${admin.is_active ? "ap-btn-danger" : "ap-btn-success"}`}
+                              onClick={() => toggleStatus(admin.id)}
+                            >
+                              {admin.is_active ? "Revoke" : "Grant"}
+                            </button>
+                          </td>
+                        </tr>
+                        {(admin.users || []).map((usr) => (
+                          <tr key={usr.id} className="ap-sub-row">
+                            <td style={{ paddingLeft: 48 }}>
+                              <div style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>{usr.username}</div>
                             </td>
-                            <td>{usr.username}</td>
-                            <td>{formatDate(usr.created_date)}</td>
+                            <td><span className="ap-role-badge" style={{ background: "rgba(16,185,129,0.08)", color: "var(--success)", borderColor: "rgba(16,185,129,0.18)" }}>User</span></td>
+                            <td style={{ fontSize: 13 }}>{fmt(usr.created_date)}</td>
+                            <td style={{ fontSize: 13 }}>{fmt(usr.validity_date)}</td>
+                            <td>
+                              <span className={`ap-badge ${usr.is_active ? "ap-badge-active" : "ap-badge-inactive"}`}>
+                                <span className={`ap-dot ${usr.is_active ? "active" : "inactive"}`} />
+                                {usr.is_active ? "Active" : "Inactive"}
+                              </span>
+                            </td>
                             <td>
                               <button
-                                className="sa-revoke-button"
-                                onClick={() => handleToggleUser(usr.id)}
+                                className={`ap-btn ap-btn-sm ${usr.is_active ? "ap-btn-danger" : "ap-btn-success"}`}
+                                onClick={() => toggleStatus(usr.id)}
                               >
-                                {usr.is_active ? "Revoke Access" : "Grant Access"}
+                                {usr.is_active ? "Revoke" : "Grant"}
                               </button>
                             </td>
                           </tr>
                         ))}
-                    </React.Fragment>
-                  ))}
-                </tbody>
-              </table>
+                      </React.Fragment>
+                    ))}
+                    {!clientAdmins.length && (
+                      <tr><td colSpan={6} className="ap-table-empty">No client admins found.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <StatusMessage message={msg} />
             </div>
-          </div>
-        )}
+          )}
 
-        {message && <div className="sa-status-message">{message}</div>}
-      </main>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default SuperAdminPanel;
+}
